@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="IEEE CS Academy QR Yoklama Yönetici Paneli.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'self'; form-action 'self'; object-src 'none';">
+  <title>Yönetici Paneli — IEEE CS Academy QR Yoklama</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2300629B'/%3E%3Crect width='64' height='8' fill='%23FFA300'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='26' fill='%23ffffff'%3ECS%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script
+    src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+    integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU"
+    crossorigin="anonymous"
+  ></script>
+  <script
+    src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"
+    integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4"
+    crossorigin="anonymous"
+  ></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="admin.html">
+        <span class="brand-icon">CS</span>
+        <span>Yönetici Paneli</span>
+      </a>
+      <div class="topbar-actions">
+        <a href="index.html" class="nav-link">Yoklama Formu</a>
+        <button id="btn-logout" type="button" class="btn btn-outline btn-sm hidden">Kilitle / Çıkış</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Şifre Kilit Ekranı -->
+    <section id="login-screen" class="form-shell form-shell-spaced">
+      <div class="card">
+        <div class="hero-banner">
+          <span class="badge">Güvenli Erişim</span>
+          <h1 class="hero-title">Yönetici Girişi</h1>
+          <p class="hero-subtitle">
+            Google Sheets içindeki <strong>Ayarlar!B2</strong> hücresinde tanımlı yönetici şifresini girin.
+          </p>
+        </div>
+
+        <form id="login-form" class="card-body" novalidate>
+          <div id="login-url-group" class="field">
+            <label for="login-script-url">Google Apps Script Web App URL</label>
+            <input
+              id="login-script-url"
+              class="input"
+              type="url"
+              placeholder="https://script.google.com/macros/s/.../exec"
+              autocomplete="off"
+            >
+            <p class="field-hint">Üretimde bu adres <code>js/config.js</code> içinde kalıcı olarak tanımlanmalıdır.</p>
+          </div>
+
+          <div class="field">
+            <label for="login-password">Yönetici Şifresi</label>
+            <div class="password-wrap">
+              <input
+                id="login-password"
+                class="input"
+                type="password"
+                placeholder="Şifrenizi girin"
+                autocomplete="current-password"
+                required
+              >
+              <button id="btn-toggle-pw" type="button" class="password-toggle" aria-label="Şifreyi göster veya gizle">Göster</button>
+            </div>
+          </div>
+
+          <div id="login-error" class="error-banner" role="alert"></div>
+
+          <button id="btn-login" type="submit" class="btn btn-primary btn-block">Giriş Yap</button>
+
+          <p id="toggle-url-wrap" class="mode-note hidden">
+            <button id="btn-toggle-url" type="button" class="link-btn">Bağlantı URL'sini düzenle</button>
+          </p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Yetkili Yönetici İçeriği -->
+    <div id="admin-content" class="hidden">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Eğitim Oturumu, QR &amp; Yoklama Yönetimi</h1>
+          <p class="page-subtitle">Doğrulanmış oturumlar oluşturun, projeksiyon QR kodunu paylaşın ve katılımı canlı izleyin.</p>
+        </div>
+        <span id="conn-badge" class="badge badge-live">Google Sheets Bağlı</span>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-label">Toplam Katılımcı</div>
+          <div id="kpi-total" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Seçili Oturum</div>
+          <div id="kpi-session" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Kayıtlı Oturum</div>
+          <div id="kpi-trainings" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Benzersiz E-posta</div>
+          <div id="kpi-emails" class="kpi-value">0</div>
+        </div>
+      </div>
+
+      <div class="grid-admin">
+        <!-- Sol Sütun: Oturum Oluşturma & QR Yönetimi -->
+        <section class="card">
+          <div class="card-body">
+            <h2 class="section-title">1. Oturum &amp; QR Kodu Yönetimi</h2>
+
+            <!-- Mevcut Oturum Seçici -->
+            <div class="session-selector-bar">
+              <label for="session-selector" class="kpi-label">Aktif / Kayıtlı Oturum Seç</label>
+              <select id="session-selector" class="input input-sm">
+                <option value="">Henüz kayıtlı oturum yok</option>
+              </select>
+              <div id="selected-session-controls" class="session-meta-row hidden">
+                <div>
+                  <span id="selected-status-badge" class="badge badge-live">Aktif</span>
+                  <span id="selected-expiry-text" class="section-subtitle"></span>
+                </div>
+                <button id="btn-toggle-session" type="button" class="btn btn-danger-outline btn-xs">Oturumu Kapat</button>
+              </div>
+            </div>
+
+            <!-- QR Önizleme & Aksiyonlar -->
+            <div class="qr-section">
+              <div id="qr-code-pill" class="qr-code-pill hidden">
+                <span>Oturum Kodu:</span>
+                <span id="qr-code-value" class="qr-code-value">------</span>
+              </div>
+              <div>
+                <div class="qr-frame">
+                  <div id="qr-box">
+                    <div class="qr-empty">Aşağıdan yeni bir oturum oluşturduğunuzda projeksiyon QR kodu burada görünecektir.</div>
+                  </div>
+                </div>
+              </div>
+              <p id="qr-url-preview" class="qr-url-preview"></p>
+              <div class="btn-group">
+                <button id="btn-fullscreen" type="button" class="btn btn-dark btn-sm" disabled>Projeksiyon Tam Ekran</button>
+                <button id="btn-download-qr" type="button" class="btn btn-primary btn-sm" disabled>QR İndir (PNG)</button>
+                <button id="btn-copy-url" type="button" class="btn btn-outline btn-sm" disabled>Linki Kopyala</button>
+              </div>
+            </div>
+
+            <hr class="divider">
+
+            <!-- Yeni Oturum Oluşturma Formu -->
+            <form id="create-session-form" novalidate>
+              <h3 class="section-title">Yeni Oturum Oluştur</h3>
+
+              <div class="field">
+                <label for="qr-training">Eğitim / Oturum Adı</label>
+                <input id="qr-training" class="input" type="text" maxlength="120" placeholder="Örn: Temel Veri Analizi Eğitimi" required>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="qr-date">Eğitim Tarihi</label>
+                  <input id="qr-date" class="input" type="date" required>
+                </div>
+                <div class="field">
+                  <label for="qr-trainer">Eğitmen / Salon (Opsiyonel)</label>
+                  <input id="qr-trainer" class="input" type="text" maxlength="100" placeholder="Örn: A Salonu">
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="qr-start">Başlangıç Saati</label>
+                  <input id="qr-start" class="input" type="time" value="10:00">
+                </div>
+                <div class="field">
+                  <label for="qr-end">Bitiş Saati</label>
+                  <input id="qr-end" class="input" type="time" value="12:00">
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="qr-duration">Yoklama Süresi</label>
+                  <select id="qr-duration" class="input">
+                    <option value="0">Manuel Kapatana Kadar</option>
+                    <option value="15">15 Dakika</option>
+                    <option value="30" selected>30 Dakika</option>
+                    <option value="60">60 Dakika</option>
+                    <option value="120">120 Dakika</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="qr-site-url">GitHub Pages Form Linki</label>
+                  <input id="qr-site-url" class="input" type="url" placeholder="https://kano008.github.io/CSAcademy-Yoklama/">
+                </div>
+              </div>
+
+              <div id="session-form-error" class="error-banner" role="alert"></div>
+
+              <button id="btn-create-session" type="submit" class="btn btn-accent btn-block">
+                Yeni Oturum Oluştur &amp; QR Üret
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- Sağ Sütun: Eğitim Bazlı Katılım Grafiği -->
+        <section class="card">
+          <div class="card-body">
+            <div class="toolbar">
+              <div>
+                <h2 class="section-title-tight">2. Eğitim Bazlı Katılım Özeti</h2>
+                <p class="section-subtitle">Her eğitim ve tarih için yoklama sayısı</p>
+              </div>
+              <button id="btn-refresh" type="button" class="btn btn-outline btn-sm">Yenile</button>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="attendance-chart"></canvas>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Alt Bölüm: Katılımcı Detay Listesi -->
+      <section class="card card-spaced">
+        <div class="card-body">
+          <div class="toolbar">
+            <div>
+              <h2 class="section-title-tight">3. Katılımcı Detay Listesi</h2>
+              <p id="records-count-label" class="section-subtitle">Gösterilen: 0 / 0 kayıt</p>
+            </div>
+            <div class="toolbar-controls">
+              <select id="filter-training" class="input input-sm filter-select" aria-label="Eğitim filtresi">
+                <option value="">Tüm Eğitimler</option>
+              </select>
+              <input id="filter-search" class="input input-sm filter-search" type="search" placeholder="Ad soyad, e-posta veya kod ara..." aria-label="Katılımcı ara">
+              <button id="btn-export-csv" type="button" class="btn btn-primary btn-sm">CSV İndir</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Kayıt Zamanı</th>
+                  <th>Oturum Kodu</th>
+                  <th>Eğitim Adı</th>
+                  <th>Eğitim Tarihi</th>
+                  <th>Saat</th>
+                  <th>Konum / Salon</th>
+                  <th>Ad Soyad</th>
+                  <th>E-posta</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="records-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Projeksiyon Tam Ekran Modu -->
+  <div id="fs-overlay" class="fullscreen-overlay" role="dialog" aria-modal="true" aria-label="Projeksiyon QR Kodu">
+    <div class="fs-top-actions">
+      <button id="btn-fs-toggle-status" type="button" class="btn btn-accent btn-sm">Oturumu Kapat</button>
+      <button id="btn-close-fs" type="button" class="btn btn-outline btn-sm">Kapat (ESC)</button>
+    </div>
+    <span id="fs-training-badge" class="badge">IEEE CS Academy</span>
+    <h2 class="fs-title">Yoklama için QR Kodu Okutun</h2>
+    <p id="fs-datetime" class="fs-datetime"></p>
+    <div class="fullscreen-qr-box">
+      <div id="qr-fs-box"></div>
+    </div>
+    <div class="fs-code-box">
+      <span>Oturum Kodu:</span>
+      <span id="fs-code-value" class="fs-code-value">------</span>
+    </div>
+    <p class="fs-stats">
+      Bu oturumda kayıtlı katılımcı: <strong id="fs-count" class="fs-count">0</strong>
+      <span id="fs-status-note"></span>
+    </p>
+  </div>
+
+  <!-- Silme Onay Modalı -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card">
+      <h3 id="confirm-title" class="modal-title">Kaydı Sil</h3>
+      <p id="confirm-text" class="modal-text"></p>
+      <div class="modal-actions">
+        <button id="btn-confirm-cancel" type="button" class="btn btn-outline btn-sm">Vazgeç</button>
+        <button id="btn-confirm-ok" type="button" class="btn btn-danger-outline btn-sm">Evet, Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <footer class="footer">IEEE CS Academy QR Yoklama Yönetici Paneli • GitHub Pages &amp; Google Sheets</footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="IEEE CS Academy eğitimleri için QR kod tabanlı katılımcı yoklama formu.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'self'; form-action 'self'; object-src 'none';">
+  <title>QR Yoklama Formu — IEEE CS Academy</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2300629B'/%3E%3Crect width='64' height='8' fill='%23FFA300'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='26' fill='%23ffffff'%3ECS%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-icon">CS</span>
+        <span>IEEE CS Academy Yoklama</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="form-shell">
+      <div class="card">
+        <div class="hero-banner">
+          <span class="badge" id="training-badge">IEEE CS Academy</span>
+          <h1 class="hero-title" id="hero-title">Yoklamaya Katıl</h1>
+          <p class="hero-subtitle" id="training-datetime">
+            Eğitim salonundaki QR kodu okutun veya oturum kodunu girin.
+          </p>
+          <div id="session-countdown" class="countdown-pill hidden" aria-live="polite"></div>
+        </div>
+
+        <!-- Yükleniyor Durumu -->
+        <div id="state-loading" class="card-body state-panel hidden">
+          <div class="spinner" aria-hidden="true"></div>
+          <p class="page-subtitle">Oturum bilgileri doğrulanıyor...</p>
+        </div>
+
+        <!-- Oturum Kodu Girişi (QR olmadan doğrudan açıldığında) -->
+        <form id="code-form" class="card-body hidden" novalidate>
+          <div class="field">
+            <label for="input-sid">Oturum Kodu</label>
+            <input
+              id="input-sid"
+              class="input input-code"
+              type="text"
+              maxlength="12"
+              placeholder="ÖRN: A7K3M9"
+              autocomplete="off"
+              spellcheck="false"
+              required
+            >
+            <p class="field-hint">Projeksiyonda QR kodun altında görünen 6 haneli kodu yazın.</p>
+          </div>
+          <div id="code-error" class="error-banner" role="alert"></div>
+          <button id="btn-load-code" type="submit" class="btn btn-primary btn-block">Oturuma Devam Et</button>
+        </form>
+
+        <!-- Kapalı / Süresi Dolmuş / Yapılandırılmamış Durum -->
+        <div id="state-closed" class="card-body state-panel hidden">
+          <div class="state-icon state-icon-closed" aria-hidden="true">!</div>
+          <h2 id="closed-title" class="section-title">Oturum Kapalı</h2>
+          <p id="closed-message" class="page-subtitle"></p>
+          <button id="btn-try-another" type="button" class="btn btn-outline btn-block card-spaced">Farklı Oturum Kodu Gir</button>
+        </div>
+
+        <!-- Katılımcı Yoklama Formu -->
+        <form id="attendance-form" class="card-body hidden" novalidate>
+          <div class="field">
+            <label for="input-name">Ad Soyad</label>
+            <input
+              id="input-name"
+              class="input"
+              type="text"
+              maxlength="100"
+              placeholder="Örn: Ayşe Yılmaz"
+              autocomplete="name"
+              required
+            >
+            <p id="error-name" class="error-text" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="input-email">E-posta Adresi</label>
+            <input
+              id="input-email"
+              class="input"
+              type="email"
+              maxlength="120"
+              placeholder="ornek@eposta.com"
+              autocomplete="email"
+              required
+            >
+            <p id="error-email" class="error-text" role="alert"></p>
+          </div>
+
+          <div id="form-error" class="error-banner" role="alert"></div>
+
+          <button id="btn-submit" type="submit" class="btn btn-primary btn-block">
+            Yoklamayı Gönder
+          </button>
+
+          <p class="mode-note">Katılım bilgileriniz güvenli şekilde IEEE CS Academy yoklama tablosuna kaydedilir.</p>
+        </form>
+
+        <!-- Başarı Ekranı -->
+        <div id="form-success" class="card-body state-panel hidden">
+          <div class="state-icon state-icon-success" aria-hidden="true">&#10003;</div>
+          <h2 class="section-title">Yoklamanız Alındı</h2>
+          <p class="page-subtitle">Katılımınız başarıyla kaydedildi.</p>
+          <div id="success-summary" class="summary-box"></div>
+          <button id="btn-new" type="button" class="btn btn-outline btn-block">Yeni Kayıt Ekle</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer class="footer">
+    IEEE CS Academy QR Yoklama Sistemi • <a href="admin.html">Yönetici Girişi</a>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/form.js"></script>
+</body>
+</html>
